@@ -1,0 +1,507 @@
+@import "tailwindcss";
+
+/* ========================================================================
+   OMAKASE · 任せ — Telegram Mini App
+   Closed supper club. Japanese technique × Nordic ingredients.
+   ======================================================================== */
+
+:root {
+  /* Brand palette — fixed (ours) */
+  --ink: #1A1814;
+  --ink-soft: #2A2620;
+  --paper: #F4EFE3;
+  --paper-dim: #EAE3D0;
+  --clay: #B84D2A;          /* primary accent — glazed clay */
+  --brass: #C79758;         /* secondary accent — brushed brass */
+  --stone: #8A847A;          /* muted, metadata */
+  --rule: #D4CBB5;           /* hairline rules on paper */
+  --rule-dim: rgba(42, 38, 32, 0.12);
+
+  /* Functional — default to our paper theme.
+     On mount we override these with Telegram's themeParams. */
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --fg-soft: var(--ink-soft);
+  --muted: var(--stone);
+  --divider: var(--rule);
+  --accent: var(--clay);
+  --accent-soft: var(--brass);
+  --card: var(--paper-dim);
+  --surface: rgba(26, 24, 20, 0.04);
+
+  /* Viewport — TG gives us stable visual height via CSS var tg-vh */
+  --app-vh: 100svh;
+
+  /* Type scale — mobile-first, single column (Mini App) */
+  --fs-overline: 0.6875rem;  /* 11px */
+  --fs-label:    0.75rem;    /* 12px */
+  --fs-body:     0.9375rem;  /* 15px */
+  --fs-lead:     1.0625rem;  /* 17px */
+  --fs-h3:       1.375rem;   /* 22px */
+  --fs-h2:       1.75rem;    /* 28px */
+  --fs-h1:       2.25rem;    /* 36px */
+  --fs-display:  3.5rem;     /* 56px — chapter kanji */
+  --fs-xl:       5.5rem;     /* 88px — hero kanji */
+
+  /* Motion */
+  --ease-paper: cubic-bezier(0.2, 0.6, 0.15, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+  --t-fast: 180ms;
+  --t-med: 380ms;
+  --t-slow: 680ms;
+
+  color-scheme: light;
+}
+
+/* Dark theme — applied when TG theme is dark */
+:root[data-tg-theme='dark'] {
+  --bg: #17181C;
+  --fg: #F2EEE5;
+  --fg-soft: #E3DCCE;
+  --muted: #857F75;
+  --divider: rgba(212, 203, 181, 0.14);
+  --accent: #D26748;
+  --accent-soft: #D8A86A;
+  --card: #1E2025;
+  --surface: rgba(244, 239, 227, 0.04);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-muted: var(--muted);
+  --color-divider: var(--divider);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-clay: var(--clay);
+  --color-brass: var(--brass);
+  --font-display: var(--font-display);
+  --font-jp: var(--font-jp);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+/* ============= Reset & base ============= */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+}
+
+body {
+  min-height: 100svh;
+  min-height: var(--app-vh);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+::-webkit-scrollbar { width: 0; height: 0; }
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
+
+/* ============= Typography helpers ============= */
+
+.font-jp {
+  font-family: var(--font-jp), "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-feature-settings: "palt";
+}
+.font-display {
+  font-family: var(--font-display), "Noto Serif JP", Georgia, serif;
+  letter-spacing: -0.02em;
+}
+.font-body { font-family: var(--font-body), system-ui, sans-serif; }
+.font-mono { font-family: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace; }
+
+.overline {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: var(--fs-overline);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hairline {
+  height: 1px;
+  background: var(--divider);
+  border: 0;
+  margin: 0;
+}
+
+/* Vertical hairline for side spines */
+.hairline-v {
+  width: 1px;
+  background: var(--divider);
+}
+
+/* ============= Reading rhythm ============= */
+
+.stack > * + * { margin-block-start: 0.9em; }
+.stack-tight > * + * { margin-block-start: 0.45em; }
+.stack-loose > * + * { margin-block-start: 1.5em; }
+
+/* ============= Reveal animation (scroll-driven) ============= */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity var(--t-slow) var(--ease-paper), transform var(--t-slow) var(--ease-paper);
+  transition-delay: calc(var(--reveal-delay, 0) * 1ms);
+}
+[data-reveal='in'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ============= Course list (specimen rows) ============= */
+
+.course-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--divider);
+}
+.course-row:last-child { border-bottom: 0; }
+
+.course-kanji {
+  font-family: var(--font-jp), serif;
+  font-size: var(--fs-h3);
+  color: var(--fg);
+  min-width: 2.2em;
+  text-align: right;
+  font-weight: 500;
+}
+.course-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.course-title {
+  font-family: var(--font-display), serif;
+  font-size: var(--fs-lead);
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+.course-romaji {
+  font-family: var(--font-mono), monospace;
+  font-size: var(--fs-overline);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.course-note {
+  font-size: var(--fs-label);
+  color: var(--fg-soft);
+  margin-top: 2px;
+  font-style: italic;
+}
+.course-index {
+  font-family: var(--font-mono), monospace;
+  font-size: var(--fs-overline);
+  color: var(--muted);
+  padding-top: 0.35em;
+  min-width: 2.5em;
+  text-align: right;
+}
+
+/* ============= Calendar card ============= */
+
+.cal-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 0.25rem;
+  border-bottom: 1px solid var(--divider);
+  transition: background var(--t-fast) var(--ease-paper);
+  cursor: pointer;
+  position: relative;
+}
+.cal-row:last-child { border-bottom: 0; }
+.cal-row[data-full='true'] { cursor: not-allowed; opacity: 0.44; }
+.cal-row:hover:not([data-full='true']) { background: var(--surface); }
+.cal-row:active:not([data-full='true']) { background: var(--accent); color: var(--paper); }
+.cal-row:active:not([data-full='true']) .cal-seats,
+.cal-row:active:not([data-full='true']) .cal-day { color: var(--paper); }
+
+.cal-date {
+  font-family: var(--font-display), serif;
+  font-size: var(--fs-h2);
+  line-height: 1;
+  color: var(--fg);
+  font-weight: 400;
+}
+.cal-month-roman {
+  font-family: var(--font-mono), monospace;
+  font-size: var(--fs-overline);
+  letter-spacing: 0.28em;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.cal-day {
+  font-family: var(--font-mono), monospace;
+  font-size: var(--fs-label);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--fg-soft);
+  display: block;
+  margin-bottom: 2px;
+}
+.cal-seats {
+  font-family: var(--font-display), serif;
+  font-size: var(--fs-body);
+  color: var(--fg-soft);
+  font-style: italic;
+}
+.cal-seats b {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* ============= Pill buttons (in-app CTA) ============= */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--font-mono), monospace;
+  font-size: var(--fs-label);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1;
+  transition: transform var(--t-fast) var(--ease-paper), background var(--t-fast);
+}
+.pill:active { transform: scale(0.97); }
+.pill-outline {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--divider);
+}
+.pill-outline:active { background: var(--surface); }
+
+/* ============= Text input / form ============= */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.field-label {
+  font-family: var(--font-mono), monospace;
+  font-size: var(--fs-overline);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.field-input,
+.field-textarea {
+  appearance: none;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--divider);
+  border-radius: 2px;
+  font: inherit;
+  font-size: var(--fs-body);
+  transition: border-color var(--t-fast) var(--ease-paper), background var(--t-fast);
+}
+.field-input:focus,
+.field-textarea:focus {
+  outline: 0;
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.field-textarea { resize: none; min-height: 100px; line-height: 1.45; }
+
+/* ============= Modal (booking flow) ============= */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: sheet-in 460ms var(--ease-curtain);
+}
+@keyframes sheet-in {
+  from { opacity: 0; transform: translate3d(0, 8%, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.sheet-header {
+  position: sticky;
+  top: 0;
+  background: linear-gradient(to bottom, var(--bg) 70%, color-mix(in srgb, var(--bg) 0%, transparent) 100%);
+  padding: 1.25rem 1.5rem 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  z-index: 2;
+}
+
+/* ============= Hero kanji shimmer ============= */
+
+.kanji-hero {
+  font-family: var(--font-jp), serif;
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--fg);
+  position: relative;
+  display: inline-block;
+}
+.kanji-hero::after {
+  content: "";
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: 0.08em;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: kanji-rule 1.4s var(--ease-paper) 0.35s forwards;
+}
+@keyframes kanji-rule {
+  to { transform: scaleX(1); }
+}
+
+/* Handwrite reveal for chef signature */
+.hand {
+  font-family: "Caveat", cursive;
+  font-weight: 500;
+  font-size: var(--fs-lead);
+  color: var(--accent-soft);
+}
+
+/* ============= Utility: safe padding for TG viewport ============= */
+
+.app-shell {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 88px); /* MainButton clearance */
+  min-height: var(--app-vh);
+  position: relative;
+}
+
+.section {
+  padding: 2.5rem 1.5rem;
+  position: relative;
+}
+.section + .section { border-top: 1px solid var(--divider); }
+
+/* ============= Loader ============= */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  transition: opacity 640ms var(--ease-paper);
+}
+.loader[data-done='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.loader-kanji {
+  font-family: var(--font-jp), serif;
+  font-size: 7rem;
+  color: var(--fg);
+  position: relative;
+  animation: kanji-breath 2.4s var(--ease-paper) infinite alternate;
+}
+@keyframes kanji-breath {
+  from { opacity: 0.4; transform: translate3d(0, 2px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.loader-line {
+  width: 2px;
+  height: 60px;
+  background: var(--accent);
+  transform-origin: top;
+  transform: scaleY(0);
+  animation: loader-line 900ms var(--ease-paper) 300ms forwards;
+  margin-top: 1rem;
+}
+@keyframes loader-line {
+  to { transform: scaleY(1); }
+}
+
+/* ============= Paper texture (very faint, TG-safe) ============= */
+
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+}
+:root[data-tg-theme='dark'] .grain::before {
+  mix-blend-mode: screen;
+  opacity: 0.025;
+}
+
+/* ============= Vertical Japanese spine text (decoration) ============= */
+
+.writing-vrl {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 0.22em;
+}
+
+/* ============= Marquee (footer ticker) ============= */
+
+.tick-rail {
+  display: flex;
+  gap: 3rem;
+  white-space: nowrap;
+  animation: tick 38s linear infinite;
+  will-change: transform;
+}
+@keyframes tick {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+
+/* ============= Reduce motion — only for accessibility,
+   user has Windows motion OFF globally; we do NOT kill our core motion. */
+@media (prefers-reduced-motion: reduce) {
+  .tick-rail { animation: none; }
+}
