@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "capture": "node ../.claude/scripts/capture.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.0",
@@ -22,6 +23,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.3",
+    "puppeteer-core": "^24.40.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
